@@ -1,0 +1,263 @@
+<div align="center">
+
+# Crachá
+
+**O departamento pessoal de uma rede de lojas, fora da planilha.**
+
+A ficha de cada colaborador, os prazos que a CLT cobra, a escala da semana, o
+vale-transporte do mês e a folha da contabilidade, tudo num painel só. O RH
+fica sabendo do que vai vencer antes de vencer.
+
+[![Backend](https://img.shields.io/badge/backend-Django%20%2B%20DRF-092E20?style=flat-square&logo=django)](https://github.com/znt10/Cracha-back)
+[![Frontend](https://img.shields.io/badge/frontend-Next.js%2016-000000?style=flat-square&logo=nextdotjs)](https://github.com/znt10/Cracha-front)
+[![Planilha](https://img.shields.io/badge/importa-planilha%20do%20RH-217346?style=flat-square&logo=microsoftexcel&logoColor=white)](#importar-sem-recomeçar)
+[![Folha](https://img.shields.io/badge/folha-PDF%20da%20contabilidade-B30B00?style=flat-square)](#folha-de-pagamento)
+[![License](https://img.shields.io/badge/licen%C3%A7a-MIT-blue?style=flat-square)](#licença)
+
+[Backend](https://github.com/znt10/Cracha-back) &middot;
+[Frontend](https://github.com/znt10/Cracha-front) &middot;
+[Quick start](#quick-start)
+
+</div>
+
+---
+
+## Em resumo
+
+Rede de lojas pequena cuida do pessoal numa planilha: uma aba com as fichas,
+outra com os desligamentos, outra com os uniformes, uma por mês para o VT e uma
+"DASH" com fórmulas que só quem montou entende. A planilha guarda os dados, mas
+não avisa nada. O contrato de experiência vence no dia 45 sem ninguém decidir,
+as férias passam do prazo e são pagas em dobro, e o ASO de alguém expirou há
+dois meses.
+
+| | |
+|---|---|
+| 🪪 **Ficha completa** | dados, documentos, contato de emergência, conta salário, uniformes e o histórico de quem já saiu |
+| ⏰ **Avisos antes do prazo** | contrato de experiência (45 e 90 dias), ASO vencendo, férias perto de vencer em dobro |
+| 🗓️ **Escala da semana** | por loja e turno, com avisos quando uma regra não bate, mas sem bloquear quem monta |
+| 🚌 **Vale-transporte do mês** | sugerido pelos dias de trabalho, descontados feriados, férias, afastamentos e faltas |
+| 📄 **Folha de pagamento** | lê os PDFs que a contabilidade manda, loja por loja |
+| 📊 **Painel de gastos** | extras, VT, férias e faltas por mês e por loja, os mesmos números da aba DASH |
+
+**Stack:** Django + DRF + MySQL no backend, Next.js 16 + TypeScript no
+frontend, JWT em cookie HTTP-only, tudo em Docker.
+
+---
+
+## O que o RH acompanha
+
+| Tela | O que responde |
+|---|---|
+| **Início** | o painel do RH: quem está ativo, o que vence logo, quanto se gastou por mês e por loja |
+| **Colaboradores** | a ficha de cada um; admissão, desligamento e a ficha que trava depois do fim do contrato |
+| **Documentos** e **ASOs** | o que falta e o que está vencendo |
+| **Uniformes** | as peças entregues a cada um, e a devolução |
+| **Férias** | períodos aquisitivos, saldo, dias vendidos e o que vai vencer em dobro (art. 137) |
+| **Afastamentos**, **Extras**, **Faltas** | o mês de cada pessoa e de cada loja |
+| **Escala** | a semana de segunda a domingo, por loja e turno, e por pessoa |
+| **Vale-transporte** | a sugestão do mês, com correção à mão, "não recebe" e "pago" |
+| **Folha de pagamento** | a visão geral, a aba de cada loja e o detalhe do mês |
+| **Lojas e cargos** | as lojas do cadastro e as lojas reais da escala |
+| **Empresa** | equipe e as regras da empresa, como o valor da passagem e o desconto das faltas no VT |
+
+### As regras ficam no código, não na cabeça de alguém
+
+- **Férias:** a cada 12 meses de casa a pessoa ganha 30 dias, e a empresa tem
+  os 12 meses seguintes para dar. Passou disso com saldo, as férias são pagas
+  em dobro. Até 10 dias podem ser vendidos.
+- **Contrato de experiência:** no dia 45 a empresa decide se prorroga e no dia
+  90 se efetiva. Passou do dia sem decisão, a lei trata como prorrogado ou
+  efetivado. Por isso o aviso vem **antes**.
+- **Escala:** quem trabalha no domingo tem duas folgas na semana, cada pessoa
+  trabalha no máximo um domingo por mês, domingo e feriado têm turno único, e
+  cada loja precisa de gerente, fritador e atendente por turno. Cada regra vira
+  um **aviso**, nunca um bloqueio. Quem monta a escala é o RH.
+- **Ficha de quem saiu:** durante o aviso prévio a ficha ainda pode ser
+  editada. Depois do fim do contrato ela fica só para leitura, salvo a
+  devolução de uniforme, documento novo e o ASO demissional.
+
+Essas contas ficam em funções puras (`ferias.py`, `asos.py`, `avisos.py`,
+`escala.py`, `trava.py`), que recebem o dia de hoje em vez de ler o relógio. A
+tela, o painel e um futuro lembrete por e-mail fazem a mesma conta.
+
+---
+
+## Importar sem recomeçar
+
+Ninguém troca de sistema se tiver de redigitar duzentas fichas. O Crachá lê a
+planilha de RH que a empresa já usa (`.xlsx`):
+
+- cada coluna é achada pelo **nome do cabeçalho**, não pela posição.
+  "Admissão", "ADMISSAO" e "Admissao " são a mesma coluna, e uma coluna a mais
+  no meio não desloca nada;
+- importa a aba principal (as fichas) e, se existirem, as de contatos,
+  desligamentos e uniformes, casadas pelo nome;
+- o mesmo vale para a planilha do vale-transporte.
+
+**Sempre em duas fases.** `analisar` só lê e mostra o que faria, inclusive as
+linhas de quem não está no cadastro e as datas que não fazem sentido, com o
+campo para corrigir. Nada entra no banco antes de o RH ver a prévia.
+
+---
+
+## Folha de pagamento
+
+O RH aponta a pasta de uma loja com os PDFs da contabilidade, e o Crachá
+classifica cada arquivo antes de gravar:
+
+| Estado | O que acontece |
+|---|---|
+| `NOVO` | entra |
+| `IGUAL` | o mês já está importado com o mesmo valor (uma reimpressão); pula |
+| `SUBSTITUI` | o mês já está importado com outro valor; só entra se o RH marcar |
+| `REPETIDO_NA_PASTA` | dois PDFs do mesmo mês; fica o de emissão mais recente |
+| `OUTRA_LOJA` | o CNPJ ou a filial não são desta loja; não entra |
+| `MISTO` | Matriz e Filial no mesmo PDF; entra só a parte desta loja |
+| `ILEGÍVEL` | não é um extrato da contabilidade; não entra |
+
+A loja guarda a "assinatura" (CNPJ + filial) na primeira importação, e a partir
+daí reconhece os PDFs que são dela.
+
+---
+
+## Arquitetura
+
+```text
+                       RH / gerência
+                    (login, JWT em cookie)
+                             │
+                             ▼
+              ┌───────────────────────────────────┐
+              │   Frontend — Next.js 16             │
+              │   proxy.ts: rotas por cargo         │
+              │   /backend/* → rewrite para a API   │
+              └─────────────────┬─────────────────┘
+                                │  mesmo domínio: os cookies HTTP-only
+                                │  do Django viram first-party
+                                ▼
+              ┌───────────────────────────────────┐
+              │   Backend — Django + DRF            │
+              │   empresa sempre do login,          │
+              │   nunca do corpo da requisição      │
+              │   openpyxl (planilha) ·             │
+              │   pdfplumber (folha)                │
+              └─────────────────┬─────────────────┘
+                                ▼
+                         ┌────────────┐
+                         │   MySQL     │
+                         └────────────┘
+```
+
+**Várias empresas, isoladas na API.** Cada empresa cliente é uma `Conta`, e
+cada ViewSet herda o `EscopoDaConta`: quem chamar a API direto continua vendo
+só a própria empresa. A mensalidade de cada empresa é registrada pelo dono da
+plataforma, que a empresa vê como aviso no painel.
+
+---
+
+## Como está organizado
+
+Este repositório é o guarda-chuva. O código fica em dois repositórios
+independentes, ligados aqui como submódulos:
+
+```text
+Cracha/
+├── backend/    → znt10/Cracha-back    Django + DRF + MySQL
+└── frontend/   → znt10/Cracha-front   Next.js 16 + React 19 + TypeScript
+```
+
+Os dois nasceram do `boilerplate_back` e do `boilerplate_front`, extraídos do
+[FechaCaixa](https://github.com/znt10/FechaCaixa). Login, cargos, isolamento
+por empresa, recuperação de senha, limite por IP e deploy no Coolify vêm de lá.
+Os READMEs de cada lado ainda descrevem essa base.
+
+O backend sobe e testa **sozinho**. O front depende dele, não o contrário.
+
+---
+
+## Quick start
+
+### Pré-requisitos
+
+- **Docker** e **Docker Compose**
+- **Git**
+
+### Clonar
+
+Com os submódulos (sem a flag, `backend/` e `frontend/` vêm vazias):
+
+```bash
+git clone --recurse-submodules https://github.com/znt10/Cracha.git
+cd Cracha
+```
+
+Se já clonou sem a flag:
+
+```bash
+git submodule update --init --recursive
+```
+
+### Backend primeiro
+
+```bash
+cd backend
+cp .env.example .env      # o arquivo documenta cada variável
+docker compose up -d --build
+```
+
+Ao subir, o entrypoint aplica as migrations, cria os grupos e o superusuário a
+partir do `.env`.
+
+| Onde | URL |
+|---|---|
+| API | http://localhost:8000 |
+| Swagger | http://localhost:8000/api/schema/swagger/ |
+| Admin Django | http://localhost:8000/admin/ |
+
+### Frontend
+
+O front entra na rede do compose do backend, então o backend precisa estar de pé:
+
+```bash
+cd ../frontend/frontend
+cp .env.example .env.local
+docker compose up --build
+```
+
+Abra http://localhost:3000 e entre com o `DJANGO_SUPERUSER_EMAIL` e a senha do
+`.env` do back. Você entra como dono da plataforma: crie a empresa e o primeiro
+gerente, e importe a planilha de RH pela tela **Colaboradores**.
+
+### Testar
+
+```bash
+cd backend           && docker compose exec api python manage.py test app --noinput
+cd frontend/frontend && npm test
+```
+
+---
+
+## Tecnologias
+
+**Backend:** Python, Django, Django REST Framework, SimpleJWT (cookie
+HTTP-only), MySQL, openpyxl (planilhas), pdfplumber (folha), Docker Compose
+
+**Frontend:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4,
+TanStack Query, Vitest, PWA
+
+**Deploy:** Coolify
+
+---
+
+## Licença
+
+MIT. Veja o arquivo `LICENSE` em cada repositório
+([backend](https://github.com/znt10/Cracha-back/blob/master/LICENSE),
+[frontend](https://github.com/znt10/Cracha-front/blob/main/LICENSE)).
+
+---
+
+<p align="center">
+  Feito por <a href="https://github.com/znt10">znt10</a>
+</p>
