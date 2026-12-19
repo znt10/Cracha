@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/img/capa.png" alt="Crachá: o departamento pessoal de uma rede de lojas, fora da planilha" width="100%">
+<img src="docs/img/capa.jpg" alt="Crachá: o RH da sua rede de lojas, fora da planilha" width="100%">
 
 A ficha de cada colaborador, os prazos que a CLT cobra, a escala da semana, o
 vale-transporte do mês e a folha da contabilidade, tudo num painel só. O RH
@@ -12,11 +12,63 @@ fica sabendo do que vai vencer antes de vencer.
 [![Folha](https://img.shields.io/badge/folha-PDF%20da%20contabilidade-B30B00?style=flat-square)](#folha-de-pagamento)
 [![License](https://img.shields.io/badge/licen%C3%A7a-MIT-blue?style=flat-square)](#licença)
 
+[Ver funcionando](#veja-funcionando) &middot;
+[Novidades](#novidades) &middot;
 [Backend](https://github.com/znt10/Cracha-back) &middot;
 [Frontend](https://github.com/znt10/Cracha-front) &middot;
 [Quick start](#quick-start)
 
 </div>
+
+---
+
+## Veja funcionando
+
+<table>
+  <tr>
+    <td align="center" width="30%"><b>🕐 A pessoa registra na loja</b></td>
+    <td align="center"><b>🖥️ O RH acompanha no painel</b></td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="docs/img/registro-na-loja.gif" alt="No celular da loja: ativar com o código, escolher o nome, digitar o PIN, tirar a selfie e ver a entrada registrada" width="100%"></td>
+    <td valign="top"><img src="docs/img/painel-do-rh.gif" alt="O painel do RH: início com o que vence, registros do dia, colaboradores, férias, escala, vale-transporte, extras e ASO" width="100%"></td>
+  </tr>
+  <tr>
+    <td valign="top"><sub>Código de ativação uma vez só → nome → PIN → selfie no contorno do rosto → entrada registrada com a hora.</sub></td>
+    <td valign="top"><sub>Login → quem chegou e o que vence → entrada/saída do dia → colaboradores → férias → escala → VT → extras → ASO.</sub></td>
+  </tr>
+</table>
+
+> As telas usam dados de demonstração de uma empresa fictícia
+> ("Salgaderia Primavera"). A selfie do vídeo é uma câmera simulada com um
+> rosto ilustrado.
+
+---
+
+## Novidades
+
+O que entrou por último (dezembro de 2026):
+
+| Quando | O que mudou |
+|---|---|
+| 18/12 | **Painel mais simples** — menu com os grupos *Mais* e *Configurações* recolhíveis, Início com o que pede atenção primeiro e a configuração do ponto em tela própria |
+| 18/12 | **Telas do *Mais* com o mesmo jeito** de pesquisar, filtrar e ordenar (Férias com filtro em botões e ordem pela coluna) |
+| 18/12 | **Registros**: quem registrou em cima, *Não chegou ainda* embaixo, com a foto ampliando ao tocar |
+| 18/12 | **Correções automáticas do ponto** — entrada esquecida ontem não vira intervalo hoje; registro repetido logo depois da entrada é cancelado; extra só depois da saída normal |
+| 18/12 | **Endereço da loja** — o CEP preenche a rua, o ponto do celular vira endereço, e o que o mapa não acha é salvo com aviso |
+| 17/12 | **Extras na estação** — quem pode fazer extra, limites do extra nas Regras, almoço só pelo tempo |
+| 17/12 | **Tolerância da saída**, separada da entrada, e o botão de **instalar o app** também na estação |
+| 16/12 | **Hora fixa de entrada** com tolerância (até só para uma faixa de horário, como quem abre a loja) e a aba **Horas da semana** |
+| 16/12 | **Horário diferente por pessoa** — com ou sem intervalo, com data para acabar, e a meta da semana calculada |
+| 16/12 | **Colar lista** e **colar horários** — cadastrar a equipe de uma vez com nome e CPF, e a entrada, o almoço e a saída de cada um |
+| 15/12 | **Rosto que não confere é recusado**, vira alerta com quem o rosto parece ser, e sai um PDF das tentativas recusadas com as fotos |
+| 15/12 | **Espelho do mês em PDF** de cada pessoa, também de quem não registrou |
+| 15/12 | **Pacote "Só entrada e saída"** — a empresa pode contratar só o registro |
+| 14/12 | **Registro de entrada e saída pela estação da loja**, com conferência do rosto e retenção das selfies por 5 anos |
+
+O histórico completo está nos pull requests do
+[backend](https://github.com/znt10/Cracha-back/pulls?q=is%3Apr+is%3Amerged) e do
+[frontend](https://github.com/znt10/Cracha-front/pulls?q=is%3Apr+is%3Amerged).
 
 ---
 
@@ -91,13 +143,22 @@ Cada loja tem um celular fixo, a **estação**, aberto só na tela de registro. 
 pessoa escolhe o nome, digita o PIN e tira uma selfie.
 
 - **Quem bateu é quem diz ser:** a selfie é comparada com a foto de referência
-  da pessoa, que alguém da equipe confirma no primeiro dia. Recusas e PINs
-  errados viram alerta.
+  da pessoa (a primeira foto, ou uma enviada pela gerência). Rosto de outra
+  pessoa é recusado e vira alerta, com quem o rosto parece ser; a partir de 3
+  PINs errados, também. As tentativas recusadas saem num PDF, com as fotos
+  lado a lado.
 - **Nada some:** batida nunca é apagada nem editada. Corrigir cria uma batida
   nova, com justificativa e autor, e a antiga fica no histórico.
 - **As contas do dia:** hora fixa de entrada, jornada, almoço por tempo,
   tolerância, hora extra e quem ainda não chegou. Cada dia fecha sozinho e só
   depois soma a semana.
+- **Cada pessoa no seu horário:** a empresa tem o padrão, e quem foge dele
+  ganha um horário diferente (com ou sem intervalo, até uma data). A
+  tolerância da entrada e a da saída são separadas, e a da entrada pode valer
+  só para uma faixa de horário.
+- **O ponto se arruma sozinho** nos erros de sempre: entrada esquecida ontem,
+  registro repetido logo depois da entrada, intervalo que devia ser entrada.
+  Extra só conta depois da saída normal, e só para quem pode fazer extra.
 - **O espelho do mês** sai em PDF, o mesmo para a empresa e para o
   funcionário, com cada ajuste e a impressão digital (SHA-256) de cada foto.
 - **LGPD:** aviso antes da selfie, selfies apagadas depois do prazo da empresa
@@ -107,6 +168,46 @@ pessoa escolhe o nome, digita o PIN e tira uma selfie.
 
 > É **controle interno** da empresa, não ponto eletrônico oficial (não segue a
 > Portaria 671). Veja [as notas jurídicas](docs/juridico-registro.md).
+
+---
+
+## Telas
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/img/inicio.png" alt="Início do RH"><br><sub><b>Início</b> — quem chegou e o que vai vencer</sub></td>
+    <td width="50%"><img src="docs/img/registros.png" alt="Registros do dia"><br><sub><b>Entrada/saída</b> — as batidas do dia, por loja</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/img/horas-da-semana.png" alt="Horas da semana"><br><sub><b>Horas da semana</b> — quanto cada um trabalhou e o que falta</sub></td>
+    <td><img src="docs/img/ficha.png" alt="Ficha do colaborador"><br><sub><b>Ficha</b> — contrato, experiência e o que a pessoa tem pendente</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/img/colaboradores.png" alt="Colaboradores"><br><sub><b>Colaboradores</b> — a equipe, com importar planilha e colar lista</sub></td>
+    <td><img src="docs/img/ferias.png" alt="Férias"><br><sub><b>Férias</b> — quem está vencendo e quem já venceu em dobro</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/img/escala.png" alt="Escala da semana"><br><sub><b>Escala</b> — a semana por loja e turno, com os avisos das regras</sub></td>
+    <td><img src="docs/img/vale-transporte.png" alt="Vale-transporte"><br><sub><b>Vale-transporte</b> — a sugestão do mês, por loja e por pessoa</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/img/asos.png" alt="ASOs"><br><sub><b>ASO</b> — vencidos e vencendo nos próximos 30 dias</sub></td>
+    <td><img src="docs/img/extras.png" alt="Extras"><br><sub><b>Extras</b> — domingos, feriados e turnos a mais, pagos e a pagar</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/img/uniformes.png" alt="Uniformes"><br><sub><b>Uniformes</b> — o que está com cada um e o que falta devolver</sub></td>
+    <td><img src="docs/img/afastamentos.png" alt="Afastamentos"><br><sub><b>Afastamentos</b> — atestados, INSS e licenças</sub></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/img/estacao-escolha.png" alt="Escolha do uso do aparelho" width="19%">
+  <img src="docs/img/estacao-ativar.png" alt="Ativar o celular com o código" width="19%">
+  <img src="docs/img/estacao-pin.png" alt="Digitar o PIN" width="19%">
+  <img src="docs/img/estacao-selfie.png" alt="Selfie no contorno do rosto" width="19%">
+  <img src="docs/img/estacao-registrada.png" alt="Entrada registrada" width="19%">
+</p>
+<p align="center"><sub>A estação no celular da loja: ativar uma vez, e depois nome, PIN e selfie. Na entrada atrasada, a tela já diz quanto a pessoa fica a mais.</sub></p>
 
 ---
 
