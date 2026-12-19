@@ -1,8 +1,6 @@
 <div align="center">
 
-# Crachá
-
-**O departamento pessoal de uma rede de lojas, fora da planilha.**
+<img src="docs/img/capa.png" alt="Crachá: o departamento pessoal de uma rede de lojas, fora da planilha" width="100%">
 
 A ficha de cada colaborador, os prazos que a CLT cobra, a escala da semana, o
 vale-transporte do mês e a folha da contabilidade, tudo num painel só. O RH
@@ -37,6 +35,7 @@ dois meses.
 | ⏰ **Avisos antes do prazo** | contrato de experiência (45 e 90 dias), ASO vencendo, férias perto de vencer em dobro |
 | 🗓️ **Escala da semana** | por loja e turno, com avisos quando uma regra não bate, mas sem bloquear quem monta |
 | 🚌 **Vale-transporte do mês** | sugerido pelos dias de trabalho, descontados feriados, férias, afastamentos e faltas |
+| 🕐 **Entrada e saída** | um celular fixo em cada loja: nome, PIN e selfie, com conferência do rosto e o espelho do mês em PDF |
 | 📄 **Folha de pagamento** | lê os PDFs que a contabilidade manda, loja por loja |
 | 📊 **Painel de gastos** | extras, VT, férias e faltas por mês e por loja, os mesmos números da aba DASH |
 
@@ -50,6 +49,7 @@ frontend, JWT em cookie HTTP-only, tudo em Docker.
 | Tela | O que responde |
 |---|---|
 | **Início** | o painel do RH: quem está ativo, o que vence logo, quanto se gastou por mês e por loja |
+| **Entrada/saída** | quem ainda não chegou, as batidas do dia, as horas da semana, as correções e o espelho do mês |
 | **Colaboradores** | a ficha de cada um; admissão, desligamento e a ficha que trava depois do fim do contrato |
 | **Documentos** e **ASOs** | o que falta e o que está vencendo |
 | **Uniformes** | as peças entregues a cada um, e a devolução |
@@ -60,6 +60,8 @@ frontend, JWT em cookie HTTP-only, tudo em Docker.
 | **Folha de pagamento** | a visão geral, a aba de cada loja e o detalhe do mês |
 | **Lojas e cargos** | as lojas do cadastro e as lojas reais da escala |
 | **Empresa** | equipe e as regras da empresa, como o valor da passagem e o desconto das faltas no VT |
+| **Configurar o ponto** | as estações de cada loja, a jornada, o almoço, a tolerância e a retenção das selfies |
+| **Mensalidade** | o que a empresa paga pelo Crachá, com pagamento pela InfinitePay |
 
 ### As regras ficam no código, não na cabeça de alguém
 
@@ -83,6 +85,31 @@ tela, o painel e um futuro lembrete por e-mail fazem a mesma conta.
 
 ---
 
+## Entrada e saída
+
+Cada loja tem um celular fixo, a **estação**, aberto só na tela de registro. A
+pessoa escolhe o nome, digita o PIN e tira uma selfie.
+
+- **Quem bateu é quem diz ser:** a selfie é comparada com a foto de referência
+  da pessoa, que alguém da equipe confirma no primeiro dia. Recusas e PINs
+  errados viram alerta.
+- **Nada some:** batida nunca é apagada nem editada. Corrigir cria uma batida
+  nova, com justificativa e autor, e a antiga fica no histórico.
+- **As contas do dia:** hora fixa de entrada, jornada, almoço por tempo,
+  tolerância, hora extra e quem ainda não chegou. Cada dia fecha sozinho e só
+  depois soma a semana.
+- **O espelho do mês** sai em PDF, o mesmo para a empresa e para o
+  funcionário, com cada ajuste e a impressão digital (SHA-256) de cada foto.
+- **LGPD:** aviso antes da selfie, selfies apagadas depois do prazo da empresa
+  (5 anos por padrão) e a foto de referência apagada no desligamento.
+- **Pacote "Só entrada e saída":** a empresa pode contratar só o registro, sem o
+  resto do RH.
+
+> É **controle interno** da empresa, não ponto eletrônico oficial (não segue a
+> Portaria 671). Veja [as notas jurídicas](docs/juridico-registro.md).
+
+---
+
 ## Importar sem recomeçar
 
 Ninguém troca de sistema se tiver de redigitar duzentas fichas. O Crachá lê a
@@ -93,7 +120,9 @@ planilha de RH que a empresa já usa (`.xlsx`):
   no meio não desloca nada;
 - importa a aba principal (as fichas) e, se existirem, as de contatos,
   desligamentos e uniformes, casadas pelo nome;
-- o mesmo vale para a planilha do vale-transporte.
+- o mesmo vale para a planilha do vale-transporte;
+- para quem só tem a relação de empregados, dá para **colar a lista** de nome e
+  CPF, e também os horários de cada pessoa (entrada, almoço e saída).
 
 **Sempre em duas fases.** `analisar` só lê e mostra o que faria, inclusive as
 linhas de quem não está no cadastro e as datas que não fazem sentido, com o
@@ -241,7 +270,7 @@ cd frontend/frontend && npm test
 ## Tecnologias
 
 **Backend:** Python, Django, Django REST Framework, SimpleJWT (cookie
-HTTP-only), MySQL, openpyxl (planilhas), pdfplumber (folha), Docker Compose
+HTTP-only), MySQL, openpyxl (planilhas), pdfplumber (folha), reportlab (PDF do espelho), Docker Compose
 
 **Frontend:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4,
 TanStack Query, Vitest, PWA
