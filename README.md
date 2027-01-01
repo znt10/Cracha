@@ -288,13 +288,21 @@ plataforma, que a empresa vê como aviso no painel.
 
 ## Como está organizado
 
-Este repositório é o guarda-chuva. O código fica em dois repositórios
-independentes, ligados aqui como submódulos:
+Este repositório é o guarda-chuva: a apresentação do projeto, as imagens e os
+documentos. O código fica em dois repositórios independentes:
+
+| Repositório | O que é |
+|---|---|
+| [znt10/Cracha-back](https://github.com/znt10/Cracha-back) | Django + DRF + MySQL |
+| [znt10/Cracha-front](https://github.com/znt10/Cracha-front) | Next.js 16 + React 19 + TypeScript |
+
+Para rodar, clone os dois dentro da pasta `Cracha`, como `backend/` e `frontend/`
+(o `.gitignore` daqui ignora as duas):
 
 ```text
 Cracha/
-├── backend/    → znt10/Cracha-back    Django + DRF + MySQL
-└── frontend/   → znt10/Cracha-front   Next.js 16 + React 19 + TypeScript
+├── backend/    ← clone do Cracha-back
+└── frontend/   ← clone do Cracha-front
 ```
 
 Os dois nasceram do `boilerplate_back` e do `boilerplate_front`, extraídos do
@@ -315,17 +323,11 @@ O backend sobe e testa **sozinho**. O front depende dele, não o contrário.
 
 ### Clonar
 
-Com os submódulos (sem a flag, `backend/` e `frontend/` vêm vazias):
-
 ```bash
-git clone --recurse-submodules https://github.com/znt10/Cracha.git
+git clone https://github.com/znt10/Cracha.git
 cd Cracha
-```
-
-Se já clonou sem a flag:
-
-```bash
-git submodule update --init --recursive
+git clone https://github.com/znt10/Cracha-back.git backend
+git clone https://github.com/znt10/Cracha-front.git frontend
 ```
 
 ### Backend primeiro
