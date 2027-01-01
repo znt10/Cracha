@@ -1,0 +1,6 @@
+[submodule "backend"]
+	path = backend
+	url = https://github.com/znt10/Cracha-back.git
+[submodule "frontend"]
+	path = frontend
+	url = https://github.com/znt10/Cracha-front.git
